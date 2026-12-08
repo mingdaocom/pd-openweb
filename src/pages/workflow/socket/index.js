@@ -3,12 +3,11 @@ import _ from 'lodash';
 import { mdNotification } from 'ming-ui/functions';
 import homeAppAjax from 'src/api/homeApp';
 import sheetAjax from 'src/api/worksheet';
-import { openGlobalAddRecord } from 'worksheet/common/newRecord/addRecord';
-import { openGlobalRecordInfo } from 'worksheet/common/recordInfo';
 import { emitter } from 'src/utils/platform/browser/dom';
 import { pathCompletion } from 'src/utils/platform/navigation/path';
 import { equalToLocalPushUniqueId } from 'src/utils/platform/storage/local';
 import { PUSH_TYPE } from '../WorkflowSettings/enum';
+import { openWorkflowPushRecordModal } from './openWorkflowPushRecordModal';
 import { playPromptSound } from './promptSound';
 
 export const getCenteredPopupOptions = (windowSize = {}, targetWindow = window) => {
@@ -126,7 +125,7 @@ export default () => {
 
         if (rowId) {
           getWorksheetInfo(worksheetId).then(data => {
-            openGlobalRecordInfo({
+            openWorkflowPushRecordModal({
               worksheetId: worksheetId,
               recordId: rowId,
               from: 21,
@@ -139,7 +138,8 @@ export default () => {
             });
           });
         } else {
-          openGlobalAddRecord({
+          openWorkflowPushRecordModal({
+            create: true,
             worksheetId: worksheetId,
             onAdd: data => {
               alert(data ? _l('添加成功') : _l('添加失败'));
@@ -165,7 +165,7 @@ export default () => {
                   closeWhenNotViewData: true,
                 });
               } else {
-                openGlobalRecordInfo({
+                openWorkflowPushRecordModal({
                   appId: appId,
                   worksheetId: worksheetId,
                   recordId: rowId,

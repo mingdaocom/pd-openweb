@@ -2,7 +2,7 @@ export const controllerName = 'Workflow';
 
 export default {
   server: (options = {}) => {
-    const isPlugin = location.href.indexOf('workflowplugin') > -1;
+    const isPlugin = location.pathname.indexOf('/workflowplugin') > -1;
 
     if (options.isIntegration) {
       return __api_server__.integration || md.global.Config.IntegrationAPIUrl;

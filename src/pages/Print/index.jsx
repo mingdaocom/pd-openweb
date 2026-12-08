@@ -98,7 +98,7 @@ class PrintForm extends React.Component {
   }
 
   componentDidMount() {
-    if (location.href.indexOf('printForm') > -1 && browserIsMobile()) {
+    if (location.pathname.indexOf('/printForm') > -1 && browserIsMobile()) {
       this.getParamFn(() => this.getApp(() => this.getWorksheet()));
     } else {
       this.getApp(() => this.getParamFn());
@@ -150,7 +150,7 @@ class PrintForm extends React.Component {
   };
 
   getParamFn = cb => {
-    if (location.href.indexOf('printForm') > -1) {
+    if (location.pathname.indexOf('/printForm') > -1) {
       const { params = {} } = this.state;
       const { key } = params;
 

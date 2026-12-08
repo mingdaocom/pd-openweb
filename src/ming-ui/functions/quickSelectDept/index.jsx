@@ -351,7 +351,7 @@ export function DeptSelect(props) {
         let moreData = departmentMoreIds.find(o => o.departmentId === department.departmentId);
         let pageIndex = moreData ? moreData.pageIndex + 1 : 1;
         param =
-          location.href.indexOf('admin') > -1
+          location.pathname.indexOf('/admin') > -1
             ? {
                 ...param,
                 pageIndex,
@@ -367,11 +367,11 @@ export function DeptSelect(props) {
               };
 
         departmentController[
-          isAnalysis && location.href.indexOf('admin') > -1
+          isAnalysis && location.pathname.indexOf('/admin') > -1
             ? 'pagedProjectDepartmentTrees'
             : isAnalysis
               ? 'pagedDepartmentTrees'
-              : location.href.indexOf('admin') > -1
+              : location.pathname.indexOf('/admin') > -1
                 ? 'pagedSubDepartments'
                 : 'getProjectSubDepartmentByDepartmentId'
         ](param).then(data => {

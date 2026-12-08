@@ -34,7 +34,7 @@ const getAppLangDetail = async flowInfo => {
 // 获取工作流基础信息
 export const getFlowInfo = processId => dispatch => {
   process
-    .getProcessPublish({ processId }, { isIntegration: location.href.indexOf('integration') > -1 })
+    .getProcessPublish({ processId }, { isIntegration: location.pathname.indexOf('/integration') > -1 })
     .then(async result => {
       await getAppLangDetail(result);
 
@@ -79,18 +79,20 @@ export const updatePublishState = obj => (dispatch, getState) => {
 export const getProcessById =
   (processId, count = 200) =>
   dispatch => {
-    flowNode.get({ processId, count }, { isIntegration: location.href.indexOf('integration') > -1 }).then(result => {
-      const isSimple = count && Object.keys(result.flowNodeMap).length > count;
+    flowNode
+      .get({ processId, count }, { isIntegration: location.pathname.indexOf('/integration') > -1 })
+      .then(result => {
+        const isSimple = count && Object.keys(result.flowNodeMap).length > count;
 
-      dispatch({
-        type: 'GET_PROCESS_INFO',
-        data: Object.assign({}, result, { isSimple }),
+        dispatch({
+          type: 'GET_PROCESS_INFO',
+          data: Object.assign({}, result, { isSimple }),
+        });
+
+        if (isSimple) {
+          getProcessById(processId, null)(dispatch);
+        }
       });
-
-      if (isSimple) {
-        getProcessById(processId, null)(dispatch);
-      }
-    });
   };
 
 // 清除工作流数据
