@@ -7,8 +7,7 @@ import { upgradeVersionDialog } from 'src/components/upgradeVersion';
 import { pathCompletion } from 'src/utils/platform/navigation/path';
 import {
   clearValue,
-  dealAuthAccount,
-  getParamsByConfigs,
+  getApiQueryParams,
   getSearchMappingControl,
   getShowValue,
   handleUpdateApi,
@@ -39,21 +38,9 @@ const SearchBox = props => {
   };
 
   const handleSearch = (props, keywords) => {
-    const {
-      advancedSetting: { requestmap, itemsource, itemtitle, authaccount } = {},
-      dataSource,
-      formData,
-      worksheetId,
-      controlId,
-      projectId,
-      appId,
-      type,
-      enumDefault2,
-      recordId,
-    } = props;
+    const { advancedSetting: { itemsource, itemtitle } = {}, dataSource, projectId, type, enumDefault2 } = props;
     setData({});
 
-    const requestMap = safeParse(requestmap || '[]');
     if (!dataSource) return alert(_l('模版为空或已删除'), 3);
     if (type === 50 && (!itemsource || !itemtitle)) return alert(_l('下拉框的必填映射项未配置(选项列表，选项名)'), 3);
     // 有配置api和请求参数
@@ -64,23 +51,7 @@ const SearchBox = props => {
     }
 
     setLoading(true);
-    const paramsData = getParamsByConfigs(recordId, requestMap, formData, keywords);
-
-    let params = {
-      data: !requestMap.length || _.isEmpty(paramsData) ? '' : paramsData,
-      projectId,
-      workSheetId: worksheetId,
-      controlId,
-      apkId: appId,
-      apiTemplateId: dataSource,
-      authId: dealAuthAccount(authaccount, formData),
-      actionType: enumDefault2 === 1 ? 13 : 8,
-      pushUniqueId: md.global.Config.pushUniqueId,
-    };
-
-    if (window.isPublicWorksheet) {
-      params.formId = window.publicWorksheetShareId;
-    }
+    const params = getApiQueryParams(props, { input: keywords, actionType: enumDefault2 === 1 ? 13 : 8 });
 
     const currentPost = worksheetAjax.excuteApiQuery(params);
     postList.current = currentPost;

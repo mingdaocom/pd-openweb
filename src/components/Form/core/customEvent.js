@@ -27,7 +27,7 @@ import {
   getDynamicValue,
 } from './formUtils';
 import { replaceStr } from './formUtils/ruleUtils';
-import { dealAuthAccount, getParamsByConfigs, handleUpdateApi } from './searchUtils';
+import { getApiQueryParams, handleUpdateApi } from './searchUtils';
 import { formatControlToServer } from './utils';
 
 // 显隐、只读编辑等处理
@@ -485,37 +485,12 @@ const createRecord = async props => {
 
 // api查询
 const handleSearchApi = async props => {
-  const {
-    advancedSetting = {},
-    dataSource,
-    formData,
-    projectId,
-    worksheetId,
-    appId,
-    controlId,
-    recordId,
-    actionType,
-  } = props;
-  const requestMap = safeParse(advancedSetting.requestmap || '[]');
-  const apiFormData = formData.concat([{ controlId: 'rowid', value: recordId }]);
-  const paramsData = getParamsByConfigs(recordId, requestMap, apiFormData);
-
-  let params = {
-    data: !requestMap.length || _.isEmpty(paramsData) ? '' : paramsData,
-    projectId,
-    controlId,
-    workSheetId: worksheetId,
-    apkId: appId,
-    apiTemplateId: dataSource,
+  const { advancedSetting = {}, formData, projectId, recordId, actionType } = props;
+  const params = getApiQueryParams(props, {
+    formData: formData.concat([{ controlId: 'rowid', value: recordId }]),
     apiEventId: advancedSetting.apiEventId,
-    authId: dealAuthAccount(advancedSetting.authaccount, apiFormData),
-    pushUniqueId: md.global.Config.pushUniqueId,
     actionType,
-  };
-
-  if (window.isPublicWorksheet) {
-    params.formId = window.publicWorksheetShareId;
-  }
+  });
 
   const apiData = await sheetAjax.excuteApiQuery(params);
 

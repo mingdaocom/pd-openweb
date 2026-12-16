@@ -1991,6 +1991,12 @@ class RelateRecordCards extends Component {
             appId={appId}
             worksheetId={dataSource}
             relationWorksheetId={worksheetId}
+            apiQueryMasterData={{
+              worksheetId,
+              recordId,
+              controlId,
+              ..._.pick(control.mobileApprovalRecordInfo, ['instanceId', 'workId']),
+            }}
             viewId={advancedSetting.openview || control.viewId}
             rowId={previewRecord && previewRecord.recordId}
             from={from === FROM.DRAFT ? 3 : 1}

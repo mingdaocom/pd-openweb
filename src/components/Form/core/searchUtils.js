@@ -338,3 +338,49 @@ export const dealAuthAccount = (authaccount = '', formData) => {
 
   return authaccount || '';
 };
+
+const getSavedQueryRowId = rowId =>
+  typeof rowId === 'string' && rowId && !/^(temp|default|empty|public)-/.test(rowId) ? rowId : undefined;
+
+export function getApiQueryParams(props, { input, formData = props.formData, actionType, apiEventId } = {}) {
+  const {
+    projectId,
+    worksheetId,
+    controlId,
+    appId,
+    dataSource,
+    recordId,
+    advancedSetting = {},
+    apiQueryContext,
+  } = props;
+  const { relationMaster, masterData = props.masterData } = apiQueryContext || {};
+  const master = _.isFunction(masterData) ? masterData() : masterData;
+  const workflow = [apiQueryContext, master, relationMaster].find(context => context?.instanceId && context?.workId);
+  const rowId = getSavedQueryRowId(recordId);
+  const hasMasterData = master?.worksheetId && master?.controlId;
+  const masterWorksheetId = hasMasterData ? master.worksheetId : relationMaster?.relationWorksheetId;
+  const masterControlId = hasMasterData ? master.controlId : relationMaster?.relationControlId;
+  const masterRowId = getSavedQueryRowId(hasMasterData ? master.recordId : relationMaster?.masterRowId);
+  const requestMap = safeParse(advancedSetting.requestmap || '[]');
+  const paramsData = getParamsByConfigs(recordId, requestMap, formData, input);
+
+  return {
+    data: !requestMap.length || _.isEmpty(paramsData) ? '' : paramsData,
+    projectId,
+    workSheetId: worksheetId,
+    getType: props.isDraft ? 21 : 1,
+    controlId,
+    apkId: appId,
+    apiTemplateId: dataSource,
+    authId: dealAuthAccount(advancedSetting.authaccount, formData),
+    pushUniqueId: md.global.Config.pushUniqueId,
+    ...(actionType !== undefined ? { actionType } : {}),
+    ...(apiEventId !== undefined ? { apiEventId } : {}),
+    ...(window.isPublicWorksheet ? { formId: window.publicWorksheetShareId } : {}),
+    ...(rowId ? { rowId } : {}),
+    ...(workflow ? { instanceId: workflow.instanceId, workId: workflow.workId } : {}),
+    ...(masterWorksheetId && masterControlId
+      ? { masterWorksheetId, masterControlId, ...(masterRowId ? { masterRowId } : {}) }
+      : {}),
+  };
+}

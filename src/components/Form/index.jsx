@@ -52,13 +52,25 @@ const Entrance = React.forwardRef((componentProps, ref) => {
   const recordInfoContext = useContext(RecordInfoContext);
   const workflowInstanceId = _.get(recordInfoContext, 'recordBaseInfo.instanceId');
   const workflowWorkId = _.get(recordInfoContext, 'recordBaseInfo.workId');
+  const masterData = props.masterData || props.controlProps?.apiQueryMasterData;
+  const relationMaster =
+    props.controlProps?.relationMaster ||
+    (props.recordId ? recordInfoContext?.recordBaseInfo?.relationMaster : undefined);
+  const queryWorkflow = isMobile ? props.mobileApprovalRecordInfo : recordInfoContext?.recordBaseInfo;
+  const { instanceId: apiQueryInstanceId, workId: apiQueryWorkId } =
+    ((props.recordId || masterData?.worksheetId) && queryWorkflow) || {};
+  const apiQueryContext = useMemo(
+    () => ({ instanceId: apiQueryInstanceId, workId: apiQueryWorkId, masterData, relationMaster }),
+    [apiQueryInstanceId, apiQueryWorkId, masterData, relationMaster],
+  );
   const originalControlProps = props.controlProps;
   const controlProps = useMemo(() => {
-    if (isMobile || !(workflowInstanceId || workflowWorkId)) return originalControlProps;
+    const nextControlProps = { ...originalControlProps, apiQueryContext };
+    if (isMobile || !(workflowInstanceId || workflowWorkId)) return nextControlProps;
 
     // 流程实例 ID 传给控件，不能覆盖表单事件隔离使用的 instanceId。
-    return { ...originalControlProps, instanceId: workflowInstanceId, workId: workflowWorkId };
-  }, [originalControlProps, workflowInstanceId, workflowWorkId]);
+    return { ...nextControlProps, instanceId: workflowInstanceId, workId: workflowWorkId };
+  }, [originalControlProps, workflowInstanceId, workflowWorkId, apiQueryContext]);
   const dataFormat = useRef(null);
   const abortController = useRef(new AbortController());
   const controlRefs = useRef({});
@@ -255,7 +267,7 @@ const Entrance = React.forwardRef((componentProps, ref) => {
   const triggerCustomEvent = useCallback(
     params => {
       triggerCustomEventAction(dispatch, {
-        params,
+        params: { ...params, apiQueryContext },
         props: propsRef.current,
         getState,
         dataFormat: dataFormat.current,
@@ -263,7 +275,7 @@ const Entrance = React.forwardRef((componentProps, ref) => {
         handleChange,
       });
     },
-    [getState, handleChange, updateRenderData],
+    [apiQueryContext, getState, handleChange, updateRenderData],
   );
 
   const checkControlUnique = useCallback(

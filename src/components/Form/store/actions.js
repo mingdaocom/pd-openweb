@@ -687,6 +687,7 @@ export const triggerCustomEventAction = (
   const customProps = {
     ...params,
     ..._.pick(props, ['from', 'recordId', 'projectId', 'worksheetId', 'appId', 'isRecordLock']),
+    isDraft: props.isDraft || from === FROM.DRAFT,
     formData: mergeFormDataWidthSystem(dataFormat.getDataSource(), replaceData), // 合并系统字段和最新变更字段值
     renderData,
     searchConfig: searchConfig.filter(i => i.eventType === 1),

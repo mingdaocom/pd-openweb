@@ -1442,6 +1442,7 @@ let RecordInfo = class RecordInfo extends Component {
             controlProps={{
               discussId: this.discussId,
               isCharge,
+              apiQueryMasterData: this.props.apiQueryMasterData,
               addRefreshEvents: (id, fn) => {
                 this.refreshEvents[id] = fn;
               },

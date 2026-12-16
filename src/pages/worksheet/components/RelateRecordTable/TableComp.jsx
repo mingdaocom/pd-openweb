@@ -477,6 +477,8 @@ function TableComp(props) {
           recordId,
           worksheetId,
           formData,
+          instanceId: base.instanceId,
+          workId: base.workId,
         })}
         masterRecord={
           base.saveSync

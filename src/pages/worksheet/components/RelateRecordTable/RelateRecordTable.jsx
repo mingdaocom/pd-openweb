@@ -11,6 +11,7 @@ import { Skeleton } from 'ming-ui/antd-components';
 import { useRecordInfo } from 'worksheet/common/recordInfo';
 import { RecordFormContext } from 'worksheet/common/recordInfo/RecordForm';
 import { RELATE_RECORD_SHOW_TYPE } from 'src/utils/domain/worksheet/constants';
+import { getRelationMaster } from 'src/utils/domain/worksheet/relationMaster';
 import Operate from './Operate';
 import * as actions from './redux/action';
 import TableComp from './TableComp';
@@ -82,6 +83,7 @@ function RelateRecordTable(props) {
         activeRelateTableControlId: activeRelateTableControlId,
         worksheetId: relateWorksheetInfo.worksheetId,
         relationWorksheetId: base.worksheetId,
+        relationMaster: getRelationMaster({ ...base, controlId: control.controlId }),
         rules: relateWorksheetInfo.rules,
         isDraft,
         updateRows: (ids, newRecord) => {
@@ -100,7 +102,7 @@ function RelateRecordTable(props) {
     },
     [
       allowEdit,
-      base.worksheetId,
+      base,
       control,
       controlEditable,
       deleteRecords,

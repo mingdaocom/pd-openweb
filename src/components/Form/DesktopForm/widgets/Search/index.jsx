@@ -10,8 +10,7 @@ import { pathCompletion } from 'src/utils/platform/navigation/path';
 import { checkValueByFilterRegex } from '../../../core/formUtils';
 import {
   clearValue,
-  dealAuthAccount,
-  getParamsByConfigs,
+  getApiQueryParams,
   getSearchMappingControl,
   getShowValue,
   handleUpdateApi,
@@ -40,27 +39,13 @@ const Search = props => {
     hint = '',
     formData,
     dataSource,
-    worksheetId,
-    controlId,
     projectId,
-    appId,
     enumDefault2,
-    recordId,
     onChange,
     isCell,
     isFormDetail,
   } = props;
-  const {
-    requestmap,
-    itemsource,
-    itemtitle,
-    itemdesc,
-    authaccount,
-    responsemap,
-    clicksearch,
-    searchfirst,
-    filterregex,
-  } = advancedSetting;
+  const { itemsource, itemtitle, itemdesc, responsemap, clicksearch, searchfirst, filterregex } = advancedSetting;
   const min = advancedSetting.min || '0';
 
   const [loading, setLoading] = useState(false);
@@ -88,7 +73,6 @@ const Search = props => {
   const handleSearch = () => {
     setData(null);
 
-    const requestMap = safeParse(requestmap || '[]');
     if (!dataSource) return alert(_l('模版为空或已删除'), 3);
     if (type === 50 && (!itemsource || !itemtitle)) return alert(_l('下拉框的必填映射项未配置(选项列表，选项名)'), 3);
 
@@ -99,23 +83,7 @@ const Search = props => {
 
     setLoading(true);
     setOpen(true);
-    const paramsData = getParamsByConfigs(recordId, requestMap, formData, keywordsRef.current);
-
-    let params = {
-      data: !requestMap.length || _.isEmpty(paramsData) ? '' : paramsData,
-      projectId,
-      workSheetId: worksheetId,
-      controlId,
-      apkId: appId,
-      apiTemplateId: dataSource,
-      authId: dealAuthAccount(authaccount, formData),
-      actionType: enumDefault2 === 1 ? 13 : 8,
-      pushUniqueId: md.global.Config.pushUniqueId,
-    };
-
-    if (window.isPublicWorksheet) {
-      params.formId = window.publicWorksheetShareId;
-    }
+    const params = getApiQueryParams(props, { input: keywordsRef.current, actionType: enumDefault2 === 1 ? 13 : 8 });
 
     postListRef.current = worksheetAjax.excuteApiQuery(params);
 

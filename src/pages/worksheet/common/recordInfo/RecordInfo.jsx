@@ -1429,6 +1429,7 @@ class RecordInfo extends Component {
       recordId,
       instanceId,
       workId,
+      relationMaster: this.props.relationMaster,
       from,
       notDialog,
       isSubList,

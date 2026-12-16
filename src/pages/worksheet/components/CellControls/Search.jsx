@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import { func, number, shape, string } from 'prop-types';
 import styled from 'styled-components';
+import RecordInfoContext from 'worksheet/common/recordInfo/RecordInfoContext';
 import Search from 'src/components/Form/DesktopForm/widgets/Search';
 import EditableCellCon from '../EditableCellCon';
 
@@ -55,7 +56,9 @@ export default function CellSearch(props) {
     onClick,
     updateCell,
     updateControlValue,
+    masterData,
   } = props;
+  const { recordBaseInfo } = useContext(RecordInfoContext) || {};
   const [value, setValue] = useState(cell.value);
   useEffect(() => {
     setValue(cell.value);
@@ -77,10 +80,12 @@ export default function CellSearch(props) {
         <div onClick={e => e.stopPropagation()}>
           <Search
             isCell
+            masterData={masterData}
+            apiQueryContext={recordBaseInfo}
             {...{
               ...cell,
               advancedSetting: { ...cell.advancedSetting, width: 200 },
-              ..._.pick(props, ['projectId', 'recordId', 'appId', 'worksheetId', 'viewId']),
+              ..._.pick(props, ['projectId', 'recordId', 'appId', 'worksheetId', 'viewId', 'isDraft']),
             }}
             formData={!rowFormData ? null : _.isFunction(rowFormData) ? rowFormData() : rowFormData}
             defaultSelectProps={{ open: true, popupMatchSelectWidth: 420 }}

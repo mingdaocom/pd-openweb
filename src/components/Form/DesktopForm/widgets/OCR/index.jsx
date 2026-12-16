@@ -7,7 +7,7 @@ import ajax from 'src/api/worksheet';
 import { upgradeVersionDialog } from 'src/components/upgradeVersion';
 import { formatResponseData } from 'src/utils/platform/file/attachment';
 import { pathCompletion } from 'src/utils/platform/navigation/path';
-import { dealAuthAccount, getParamsByConfigs, handleUpdateApi } from '../../../core/searchUtils';
+import { getApiQueryParams, handleUpdateApi } from '../../../core/searchUtils';
 
 const OCR_BUTTON_STYLES = { root: { maxWidth: 320 } };
 const getOcrTypes = () => [
@@ -28,8 +28,6 @@ const OCR = props => {
     onChange,
     dataSource,
     projectId,
-    appId,
-    recordId,
   } = props;
   const [isUploading, setIsUploading] = useState(false);
   const postListRef = useRef(null);
@@ -184,36 +182,17 @@ const OCR = props => {
 
   // api查询
   const handleSearch = (up, file) => {
-    const { requestmap, authaccount } = advancedSetting;
-
     if (!dataSource) {
       handleClear(up);
       return alert(_l('模版为空或已删除'), 3);
     }
-
-    const requestMap = safeParse(requestmap || '[]');
 
     // 有配置api和请求参数
     if (postListRef.current) {
       postListRef.current.abort();
     }
 
-    const paramsData = getParamsByConfigs(recordId, requestMap, formData, file);
-
-    let params = {
-      data: !requestMap.length || _.isEmpty(paramsData) ? '' : paramsData,
-      projectId,
-      workSheetId: worksheetId,
-      controlId,
-      apkId: appId,
-      apiTemplateId: dataSource,
-      authId: dealAuthAccount(authaccount, formData),
-      pushUniqueId: md.global.Config.pushUniqueId,
-    };
-
-    if (window.isPublicWorksheet) {
-      params.formId = window.publicWorksheetShareId;
-    }
+    const params = getApiQueryParams(props, { input: file });
 
     const currentPost = ajax.excuteApiQuery(params);
     postListRef.current = currentPost;

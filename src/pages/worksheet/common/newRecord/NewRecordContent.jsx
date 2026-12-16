@@ -1040,6 +1040,16 @@ function NewRecordForm(props) {
                   sheetSwitchPermit={sheetSwitchPermit}
                   widgetStyle={worksheetInfo.advancedSetting}
                   masterRecordRowId={masterRecordRowId || (masterRecord || {}).rowId}
+                  controlProps={{
+                    apiQueryMasterData: {
+                      worksheetId: masterRecord?.worksheetId || defaultRelatedSheet?.worksheetId,
+                      controlId: masterRecord?.controlId || defaultRelatedSheet?.relateSheetControlId,
+                      recordId:
+                        isDraftMaster || isDraftRelatedSheet
+                          ? undefined
+                          : masterRecord?.rowId || defaultRelatedSheet?.value?.sid,
+                    },
+                  }}
                   registerCell={({ item, cell }) => (cellObjs.current[item.controlId] = { item, cell })}
                   mountRef={ref => (customwidget.current = ref.current)}
                   onFormDataReady={dataFormat => {

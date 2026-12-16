@@ -7,7 +7,7 @@ import { upgradeVersionDialog } from 'src/components/upgradeVersion';
 import { formatResponseData } from 'src/utils/platform/file/attachment';
 import { pathCompletion } from 'src/utils/platform/navigation/path';
 import { compatibleMDJS } from 'src/utils/services/project';
-import { dealAuthAccount, getParamsByConfigs, handleUpdateApi } from '../../../core/searchUtils';
+import { getApiQueryParams, handleUpdateApi } from '../../../core/searchUtils';
 
 const OCR = props => {
   const {
@@ -21,9 +21,7 @@ const OCR = props => {
     dataSource,
     projectId,
     appId,
-    recordId,
   } = props;
-  const { requestmap, authaccount } = advancedSetting || {};
   const requestMap = safeParse(advancedSetting.requestmap || '[]');
 
   const fileRef = useRef(null);
@@ -61,29 +59,12 @@ const OCR = props => {
       return alert(_l('模版为空或已删除'), 3);
     }
 
-    const requestMap = safeParse(requestmap || '[]');
-
     // 有配置api和请求参数
     if (postList.current) {
       postList.current.abort();
     }
 
-    const paramsData = getParamsByConfigs(recordId, requestMap, formData, file);
-
-    let params = {
-      data: !requestMap.length || _.isEmpty(paramsData) ? '' : paramsData,
-      projectId,
-      workSheetId: worksheetId,
-      controlId,
-      apkId: appId,
-      apiTemplateId: dataSource,
-      authId: dealAuthAccount(authaccount, formData),
-      pushUniqueId: md.global.Config.pushUniqueId,
-    };
-
-    if (window.isPublicWorksheet) {
-      params.formId = window.publicWorksheetShareId;
-    }
+    const params = getApiQueryParams(props, { input: file });
 
     const currentPost = ajax.excuteApiQuery(params);
     postList.current = currentPost;
